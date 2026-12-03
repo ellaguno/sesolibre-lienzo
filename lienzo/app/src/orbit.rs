@@ -174,7 +174,8 @@ pub fn control(
                     )
                 })
                 .unwrap_or((crate::world::HALF_X, crate::world::HALF_W));
-            o.fit_half = Vec2::new(hx, hz);
+            // obras enormes: se encaja hasta un límite y el resto se recorre
+            o.fit_half = Vec2::new(hx.min(60.0), hz.min(40.0));
             if let Some((a, b)) = bounds {
                 let c = crate::world::to_world(lienzo_core::Point::new(
                     (a.0 + b.0) * 0.5,

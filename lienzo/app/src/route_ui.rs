@@ -49,13 +49,29 @@ pub fn refresh(
     obra: Res<Obra>,
     st: Res<DrawState>,
     common: Res<Common>,
+    cam: Query<(&Transform, &Projection, &crate::orbit::Orbit), With<Camera3d>>,
+    windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     mut materials: ResMut<Assets<CardMaterial>>,
     mut last: Local<u64>,
     mut mats: Local<Option<(Handle<CardMaterial>, Handle<CardMaterial>)>>,
     mut commands: Commands,
     old: Query<Entity, Or<(With<RouteThread>, With<RouteHandle>)>>,
 ) {
-    let k = key(&obra.scene, &st);
+    // tamaño en pantalla constante: unidades de mundo por píxel según la
+    // distancia de la cámara (zoom del papel)
+    let upp = cam
+        .single()
+        .ok()
+        .map(|(tf, proj, o)| {
+            let fov = match proj {
+                Projection::Perspective(p) => p.fov,
+                _ => crate::orbit::TOP_FOV,
+            };
+            let h = windows.single().map(|w| w.height()).unwrap_or(800.0);
+            2.0 * tf.translation.distance(o.target) * (fov * 0.5).tan() / h
+        })
+        .unwrap_or(0.02);
+    let k = key(&obra.scene, &st) ^ ((upp * 2000.0) as u64).wrapping_mul(0x9E3779B97F4A7C15);
     if *last == k {
         return;
     }
@@ -86,14 +102,14 @@ pub fn refresh(
         return;
     }
     // el hilo: la spline cerrada muestreada, puntitos tenues
-    let n = (route::length(&pts) * 18.0).clamp(24.0, 400.0) as usize;
+    let n = (route::length(&pts) * 9.0 / (upp * 60.0).max(0.15)).clamp(24.0, 500.0) as usize;
     for i in 0..n {
         let p = to_world(route::sample(&pts, i as f32 / n as f32));
         commands.spawn((
             RouteThread,
             Mesh3d(common.quad.clone()),
             MeshMaterial3d(thread_mat.clone()),
-            Transform::from_translation(Vec3::new(p.x, 0.3, p.z)).with_scale(Vec3::splat(0.3)),
+            Transform::from_translation(Vec3::new(p.x, 0.3, p.z)).with_scale(Vec3::splat((upp * 7.0).max(0.12))),
             Billboard,
         ));
     }
@@ -105,7 +121,7 @@ pub fn refresh(
                 RouteHandle(i),
                 Mesh3d(common.quad.clone()),
                 MeshMaterial3d(handle_mat.clone()),
-                Transform::from_translation(Vec3::new(w.x, 0.35, w.z)).with_scale(Vec3::splat(1.1)),
+                Transform::from_translation(Vec3::new(w.x, 0.35, w.z)).with_scale(Vec3::splat((upp * 26.0).max(0.4))),
                 Billboard,
             ));
         }

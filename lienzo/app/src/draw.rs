@@ -190,6 +190,10 @@ pub fn keys(
             st.title_dirty = true;
         }
     }
+    if keys.just_pressed(KeyCode::KeyR) {
+        st.brush = Brush::Ruta;
+        st.title_dirty = true;
+    }
     if keys.just_pressed(KeyCode::KeyA) || keys.just_pressed(KeyCode::Escape) {
         st.toggle_contemplate();
     }

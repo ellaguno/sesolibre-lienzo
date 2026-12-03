@@ -82,6 +82,11 @@ pub fn setup(
 ) {
     let mut cam = commands.spawn((
         Camera3d::default(),
+        // el papel se mira desde muy lejos (teleobjetivo): plano lejano amplio
+        Projection::Perspective(PerspectiveProjection {
+            far: 6000.0,
+            ..default()
+        }),
         // sin multimuestreo: las cartas son quads con bordes suaves y el
         // relleno a 2 Mpx en el teléfono es lo que más cuesta
         Msaa::Off,
@@ -140,7 +145,7 @@ pub fn setup(
     ));
     if !flags.has("no_backdrop") {
         commands.spawn((
-        Mesh3d(meshes.add(Sphere::new(900.0).mesh().uv(48, 24))),
+        Mesh3d(meshes.add(Sphere::new(4000.0).mesh().uv(48, 24))),
         MeshMaterial3d(backdrop.clone()),
         // centrada a la altura de la mirada: el horizonte del fondo coincide
         // con el borde del suelo, y la niebla los funde.
