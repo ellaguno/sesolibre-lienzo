@@ -82,6 +82,10 @@ pub struct DrawState {
     before: View,
     /// Deshacer pedido desde la interfaz.
     pub undo_pending: bool,
+    /// Asa de la ruta que se está arrastrando (índice del punto).
+    pub drag_handle: Option<usize>,
+    /// Cambia cada vez que se edita la ruta (para quien la cachea).
+    pub route_version: u64,
 }
 
 impl DrawState {
@@ -103,7 +107,12 @@ impl DrawState {
 impl Default for DrawState {
     fn default() -> Self {
         DrawState {
-            brush: Brush::Color,
+            // LIENZO_BRUSH=ruta arranca con ese pincel (pruebas y capturas)
+            brush: if std::env::var("LIENZO_BRUSH").map(|v| v == "ruta").unwrap_or(false) {
+                Brush::Ruta
+            } else {
+                Brush::Color
+            },
             swatch: 4,
             // LIENZO_VIEW=buceo arranca buceando (pruebas y capturas)
             view: if std::env::var("LIENZO_VIEW")
@@ -128,6 +137,8 @@ impl Default for DrawState {
             last_tap: -10.0,
             before: View::Dibujo,
             undo_pending: false,
+            drag_handle: None,
+            route_version: 0,
         }
     }
 }
@@ -319,6 +330,58 @@ pub fn draw(
             commands.entity(e).despawn();
         }
         return;
+    }
+
+    // la ruta: con el pincel Ruta, tocar un asa la arrastra en vez de dibujar
+    if brush == Brush::Ruta && st.view == View::Dibujo {
+        if ptr.just_down {
+            if let Some(cursor) = ptr.pos {
+                let pts = crate::route_ui::route_points(&obra.scene);
+                let mut best: Option<(f32, usize)> = None;
+                for (i, p) in pts.iter().enumerate() {
+                    if let Ok(sp) = cam.world_to_viewport(cam_tf, crate::world::to_world(*p)) {
+                        let d = sp.distance(cursor);
+                        if d < 36.0 && best.map(|b| d < b.0).unwrap_or(true) {
+                            best = Some((d, i));
+                        }
+                    }
+                }
+                if let Some((_, i)) = best {
+                    // si la ruta era automática, se materializa como trazo
+                    if lienzo_core::route::drawn(&obra.scene).is_none() {
+                        obra.scene
+                            .strokes
+                            .push(Stroke::line(Brush::Ruta, pts.clone(), 1000));
+                    }
+                    st.drag_handle = Some(i);
+                    st.started = None;
+                }
+            }
+        }
+        if let Some(i) = st.drag_handle {
+            if ptr.down {
+                if let Some(p) = cursor_point(ptr.pos, cam, cam_tf, brush, depth, st.view, st.layer) {
+                    let idx = obra
+                        .scene
+                        .strokes
+                        .iter()
+                        .rposition(|s| s.brush == Brush::Ruta && s.points.len() >= 2);
+                    if let Some(idx) = idx {
+                        if let Some(pt) = obra.scene.strokes[idx].points.get_mut(i) {
+                            let c = to_core(p);
+                            pt.x = c.x;
+                            pt.z = c.z;
+                            st.route_version += 1;
+                        }
+                    }
+                }
+            }
+            if ptr.just_up || !ptr.down {
+                st.drag_handle = None;
+                obra.dirty = true;
+            }
+            return;
+        }
     }
 
     if ptr.just_down {

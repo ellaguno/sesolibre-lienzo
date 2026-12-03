@@ -9,6 +9,7 @@ mod input;
 mod material;
 mod orbit;
 mod paper;
+mod route_ui;
 mod terrain;
 mod textures;
 mod ui;
@@ -266,6 +267,7 @@ pub fn run() -> anyhow::Result<()> {
                     draw::keys,
                     draw::draw,
                     draw::touch,
+                    route_ui::refresh,
                     ui::refresh,
                     water::apply,
                     terrain::update,

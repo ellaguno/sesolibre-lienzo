@@ -153,17 +153,36 @@ pub fn control(
             let (cx, cz) = obra.scene.center();
             let c = crate::world::to_world(lienzo_core::Point::new(cx, 0.0, cz));
             o.fit_center = Vec3::new(c.x, 0.0, c.z);
-            let (hx, hz) = obra
-                .scene
-                .bounds()
+            // la caja de la obra, ampliada con la ruta de buceo (que la rodea)
+            let mut bounds = obra.scene.bounds();
+            if !obra.scene.strokes.is_empty() {
+                for p in crate::route_ui::route_points(&obra.scene) {
+                    bounds = Some(match bounds {
+                        Some((a, b)) => (
+                            (a.0.min(p.x), a.1.min(p.z)),
+                            (b.0.max(p.x), b.1.max(p.z)),
+                        ),
+                        None => ((p.x, p.z), (p.x, p.z)),
+                    });
+                }
+            }
+            let (hx, hz) = bounds
                 .map(|(a, b)| {
                     (
-                        ((b.0 - a.0) * 0.5 * crate::world::HALF_X + 2.0).max(crate::world::HALF_X),
-                        ((b.1 - a.1) * 0.5 * crate::world::HALF_W + 2.0).max(crate::world::HALF_W),
+                        ((b.0 - a.0) * 0.5 * crate::world::HALF_X + 1.5).max(crate::world::HALF_X),
+                        ((b.1 - a.1) * 0.5 * crate::world::HALF_W + 1.5).max(crate::world::HALF_W),
                     )
                 })
                 .unwrap_or((crate::world::HALF_X, crate::world::HALF_W));
             o.fit_half = Vec2::new(hx, hz);
+            if let Some((a, b)) = bounds {
+                let c = crate::world::to_world(lienzo_core::Point::new(
+                    (a.0 + b.0) * 0.5,
+                    0.0,
+                    (a.1 + b.1) * 0.5,
+                ));
+                o.fit_center = Vec3::new(c.x, 0.0, c.z);
+            }
         }
         let half_x = o.fit_half.x * 1.05 * o.top_distance;
         let half_z = o.fit_half.y * 1.05 * o.top_distance;

@@ -183,6 +183,8 @@ pub struct Engine {
     /// Eventos inmediatos (respuesta al gesto), fuera del plan del director.
     pending: Vec<Event>,
     listener: Listener,
+    /// Proximidad: hasta cuándo no vuelve a sonar cada trazo por cercanía.
+    near_until: Vec<f64>,
     /// Centroides de los trazos, para espacializar sin tocar la escena.
     centroids: Vec<(f32, f32)>,
 }
@@ -211,6 +213,7 @@ impl Engine {
                 yaw: 0.0,
                 amount: 0.0,
             },
+            near_until: Vec::new(),
             centroids: vec![],
         };
         e.set_scene(scene);
@@ -230,6 +233,38 @@ impl Engine {
     /// cambio = mismo resultado.
     pub fn set_listener(&mut self, l: Listener) {
         self.listener = l;
+    }
+
+    /// Al bucear, lo que queda cerca del oyente suena: al acercarse a un
+    /// elemento se dispara su motivo y su sonido natural (el crujido del
+    /// barco, el canto de la ballena), y mientras se sigue cerca vuelve cada
+    /// tanto. Así el paseo cambia el audio.
+    fn proximity(&mut self, now: f64) {
+        if self.listener.amount < 0.5 {
+            return;
+        }
+        if self.near_until.len() != self.centroids.len() {
+            self.near_until = vec![0.0; self.centroids.len()];
+        }
+        const NEAR: f32 = 0.45; // unidades del core
+        let (lx, lz) = (self.listener.x, self.listener.z);
+        let mut fire: Vec<usize> = Vec::new();
+        for (i, &(cx, cz)) in self.centroids.iter().enumerate() {
+            let d = ((cx - lx).powi(2) + (cz - lz).powi(2)).sqrt();
+            if d < NEAR {
+                if now > self.near_until[i] {
+                    fire.push(i);
+                    self.near_until[i] = now + self.rng.range(7.0, 14.0);
+                }
+            } else {
+                // al alejarse, basta un respiro para que vuelva a sonar al
+                // acercarse de nuevo
+                self.near_until[i] = self.near_until[i].min(now + 1.5);
+            }
+        }
+        for i in fire {
+            self.play_stroke_now(i);
+        }
     }
 
     pub fn set_scene(&mut self, scene: Scene) {
@@ -400,6 +435,7 @@ impl Engine {
         if end_s + 30.0 > self.horizon {
             self.extend(self.horizon + 120.0);
         }
+        self.proximity(end_s);
         if !self.pending.is_empty() {
             let pend = std::mem::take(&mut self.pending);
             for ev in pend {

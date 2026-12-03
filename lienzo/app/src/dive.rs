@@ -89,7 +89,7 @@ pub fn swim(
         dive.look = tf.translation + tf.forward().as_vec3() * 4.0;
     }
     // la ruta se recalcula si cambió la obra
-    let key = obra.scene.strokes.len();
+    let key = obra.scene.strokes.len() + (st.route_version as usize) * 100_003;
     if dive.key != key {
         dive.key = key;
         dive.route = route::of(&obra.scene);

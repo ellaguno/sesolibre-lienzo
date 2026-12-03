@@ -523,26 +523,7 @@ pub fn spawn_stroke(
         }
         Brush::Hundir => {}
         Brush::Ruta => {
-            // puntitos de luz a lo largo de la ruta; en el buceo se ocultan
-            for (k, (p, _)) in along(stroke, 0.35).into_iter().enumerate() {
-                commands.spawn((
-                    Mesh3d(common.quad.clone()),
-                    MeshMaterial3d(common.dot.clone()),
-                    Transform::from_translation(p).with_scale(Vec3::splat(0.14)),
-                    Card {
-                        stroke: index,
-                        kind: Motion::Still,
-                        phase: h(k) * 6.28,
-                        base: p,
-                        flip: false,
-                        pulse: 0.0,
-                        size: Vec2::splat(0.14),
-                    },
-                    RouteDot,
-                    Owned(index),
-                    Billboard,
-                ));
-            }
+            // la ruta la dibuja route_ui (hilo y asas); aquí nada
         }
         Brush::Barco => {
             let p = to_world(stroke.points[0]);
