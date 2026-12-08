@@ -28,7 +28,7 @@ if [ ! -f "$BUNDLETOOL" ]; then
 fi
 
 VERSION_NAME="$(grep -m1 '^version' "$ROOT/lienzo/Cargo.toml" | sed 's/.*"\(.*\)".*/\1/')"
-VERSION_CODE="${VERSION_CODE:-$(date +%Y%m%d)0}"
+VERSION_CODE="${VERSION_CODE:-$(date +%Y%m%d%H)}"
 
 # 1. biblioteca nativa y assets (lo mismo que el APK de desarrollo)
 "$ROOT/tools/android_apk.sh" >/dev/null
