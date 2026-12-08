@@ -680,7 +680,7 @@ pub struct Panels<'w, 's> {
     swatches: Query<
         'w,
         's,
-        &'static mut Node,
+        &'static mut Visibility,
         (
             With<SwatchRow>,
             Without<Action>,
@@ -784,6 +784,11 @@ pub fn refresh(
         (BTN, BTN_ON, BORDER, BORDER_ON)
     };
     // el selector emergente y los iconos de los botones de grupo
+    let ph_real = p
+        .palette
+        .single()
+        .map(|n| n.size().y * n.inverse_scale_factor())
+        .unwrap_or_else(|_| palette_h());
     for (panel, mut node) in p.pickers.iter_mut() {
         let want = if st.picker == Some(panel.0) && !st.contemplate {
             Display::Flex
@@ -793,6 +798,7 @@ pub fn refresh(
         if node.display != want {
             node.display = want;
         }
+        node.bottom = Val::Px(ph_real + 10.0);
     }
     for (gi, mut img, mut node) in p.group_icons.iter_mut() {
         let b = match gi.0 {
@@ -862,11 +868,13 @@ pub fn refresh(
             Display::Flex
         };
     }
-    for mut node in p.swatches.iter_mut() {
-        node.display = if st.contemplate || !st.brush.uses_color() {
-            Display::None
+    // los colores se esconden sin que la fila se recoloque: el sitio queda
+    // reservado y los demás botones no se mueven bajo el dedo
+    for mut vis in p.swatches.iter_mut() {
+        *vis = if st.contemplate || !st.brush.uses_color() {
+            Visibility::Hidden
         } else {
-            Display::Flex
+            Visibility::Inherited
         };
     }
     let ph = p.palette
