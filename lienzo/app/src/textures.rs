@@ -255,12 +255,10 @@ pub fn tool_icon(kind: &str) -> Image {
                 seg(-0.45, -0.45, 0.45, 0.45, w).max(seg(-0.45, 0.45, 0.45, -0.45, w))
             }
             "contemplar" => {
-                // un ojo: almendra y pupila
-                let lid = |sgn: f32| -> f32 {
-                    let yy = sgn * 0.55 * (1.0 - x * x / 0.81).max(0.0).sqrt();
-                    (1.0 - ((y - yy).abs() - w) * 14.0).clamp(0.0, 1.0) * ((x.abs() < 0.9) as i32 as f32)
-                };
-                lid(1.0).max(lid(-1.0)).max(disc(0.0, 0.0, 0.2))
+                // "play": el paseo arranca. Triángulo redondeado apuntando a la derecha
+                let inside = x > -0.45 && x < 0.55 - (y.abs() * 1.3) && y.abs() < 0.6;
+                let edge = (0.55 - y.abs() * 1.3 - x).min(x + 0.45).min(0.6 - y.abs());
+                if inside { (edge * 10.0).clamp(0.0, 1.0) } else { 0.0 }
             }
             "capa_superficie" | "capa_agua" | "capa_fondo" => {
                 // marco con una línea en la altura de la capa

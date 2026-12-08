@@ -308,11 +308,11 @@ pub fn setup(
                         ));
                     });
                 }
-                tool(row, f, Action::View(View::Dibujo), images.add(textures::tool_icon("dibujar")), "dibujar");
-                tool(row, f, Action::View(View::Buceo), images.add(textures::tool_icon("bucear")), "bucear");
-                tool(row, f, Action::Undo, images.add(textures::tool_icon("deshacer")), "deshacer");
-                tool(row, f, Action::Gallery, images.add(textures::tool_icon("galeria")), "galería");
-                tool(row, f, Action::Contemplate, images.add(textures::tool_icon("contemplar")), "contemplar");
+                tool(row, f, Action::View(View::Dibujo), tool_image("dibujar", &assets, &mut images), "dibujar");
+                tool(row, f, Action::View(View::Buceo), tool_image("bucear", &assets, &mut images), "bucear");
+                tool(row, f, Action::Undo, tool_image("deshacer", &assets, &mut images), "deshacer");
+                tool(row, f, Action::Gallery, tool_image("galeria", &assets, &mut images), "galería");
+                tool(row, f, Action::Contemplate, tool_image("contemplar", &assets, &mut images), "contemplar");
                 // colores (solo con pinceles de color)
                 row.spawn((
                     SwatchRow,
@@ -425,7 +425,7 @@ pub fn setup(
                 (Layer::Agua, "capa_agua"),
                 (Layer::Fondo, "capa_fondo"),
             ] {
-                tool(col, &font.0, Action::Layer(l), images.add(textures::tool_icon(k)), l.name());
+                tool(col, &font.0, Action::Layer(l), tool_image(k, &assets, &mut images), l.name());
             }
         });
     commands
@@ -485,8 +485,8 @@ pub fn setup(
             },
         ))
         .with_children(|row| {
-            tool(row, &font.0, Action::Contemplate, images.add(textures::tool_icon("salir")), "salir");
-            tool(row, &font.0, Action::Gallery, images.add(textures::tool_icon("galeria")), "galería");
+            tool(row, &font.0, Action::Contemplate, tool_image("salir", &assets, &mut images), "salir");
+            tool(row, &font.0, Action::Gallery, tool_image("galeria", &assets, &mut images), "galería");
         });
     commands.spawn((
         Hint,
@@ -519,6 +519,19 @@ fn spacer(row: &mut ChildSpawnerCommands) {
         width: Val::Px(24.0),
         ..default()
     });
+}
+
+/// Iconos de herramienta que vienen de un PNG en `assets/icons/<nombre>.png`
+/// (blanco sobre transparente, 128 px; se tiñen como los demás). Los que no
+/// están aquí se dibujan por código en `textures::tool_icon`.
+const PNG_ICONS: &[&str] = &[];
+
+fn tool_image(name: &str, assets: &AssetServer, images: &mut Assets<Image>) -> Handle<Image> {
+    if PNG_ICONS.contains(&name) {
+        assets.load(format!("icons/{name}.png"))
+    } else {
+        images.add(textures::tool_icon(name))
+    }
 }
 
 /// Botón de herramienta: cuadrado redondeado con un icono de línea. Se
