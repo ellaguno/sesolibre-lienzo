@@ -37,6 +37,7 @@ package = "org.sesolibre.lienzo"
 build_targets = ["aarch64-linux-android"]
 apk_name = "lienzo"
 assets = "../android/assets"
+resources = "../android/res"
 
 [package.metadata.android.sdk]
 min_sdk_version = 28
@@ -44,5 +45,6 @@ target_sdk_version = 35
 
 [package.metadata.android.application]
 label = "Lienzo"
+icon = "@mipmap/ic_launcher"
 # sin barra de estado: la obra ocupa toda la pantalla
 theme = "@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
