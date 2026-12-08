@@ -11,7 +11,7 @@ Dibuja un mar y escúchalo: cada trazo se vuelve música.
 ## Descripción completa
 Lienzo es un papel en blanco que se convierte en mar.
 
-Dibuja con colores y con pinceles de vida: kelp, corales, anémonas, cardúmenes, medusas, burbujas, una ballena, un barco hundido. Cuando quieras, toca el ojo y contempla: el papel se disuelve en agua, la luz entra por la superficie, la cámara nada entre lo que dibujaste y tu dibujo suena. No es música sintética: son instrumentos reales y sonidos del mar que se repiten con variaciones, distintas cada vez.
+Dibuja con colores y con pinceles de vida: kelp, corales, anémonas, cardúmenes, medusas, burbujas, una ballena, un barco hundido. Cuando quieras, toca el botón de contemplar (▶): el papel se disuelve en agua, la luz entra por la superficie, la cámara nada entre lo que dibujaste y tu dibujo suena. No es música sintética: son instrumentos reales y sonidos del mar que se repiten con variaciones, distintas cada vez.
 
 • Un lienzo que se entiende: se dibuja desde arriba, como en un papel.
 • Cuatro aguas: Abismo, Caribe, Hawái y Cristalina, cada una con su luz y su tonalidad.
