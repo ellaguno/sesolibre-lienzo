@@ -524,7 +524,7 @@ fn spacer(row: &mut ChildSpawnerCommands) {
 /// Iconos de herramienta que vienen de un PNG en `assets/icons/<nombre>.png`
 /// (blanco sobre transparente, 128 px; se tiñen como los demás). Los que no
 /// están aquí se dibujan por código en `textures::tool_icon`.
-const PNG_ICONS: &[&str] = &[];
+const PNG_ICONS: &[&str] = &["dibujar", "bucear", "deshacer", "galeria", "contemplar", "salir"];
 
 fn tool_image(name: &str, assets: &AssetServer, images: &mut Assets<Image>) -> Handle<Image> {
     if PNG_ICONS.contains(&name) {

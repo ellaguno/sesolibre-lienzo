@@ -150,3 +150,34 @@ author = "The Noto Project Authors"
 source = "https://github.com/google/fonts/tree/main/ofl/notosans"
 license = "OFL-1.1 (texto en fonts/OFL.txt)"
 notes = "Fuente de la interfaz: acentos y signos que la fuente por defecto de Bevy no trae."
+
+# --------------------------------------------------------------------- iconos
+# Iconos de herramienta (assets/icons/*.png, 128 px, blanco sobre transparente;
+# los SVG originales están en assets/icons/src). Se tiñen en la app.
+
+[[asset]]
+id = "tabler-icons"
+kind = "icon"
+path = "icons/dibujar.png, icons/deshacer.png, icons/galeria.png, icons/salir.png"
+author = "Paweł Kuna y colaboradores (Tabler Icons)"
+source = "https://tabler.io/icons"
+license = "MIT"
+notes = "pencil, arrow-back-up, layout-grid-add, xbox-x."
+
+[[asset]]
+id = "phosphor-icons"
+kind = "icon"
+path = "icons/contemplar.png"
+author = "Phosphor Icons"
+source = "https://phosphoricons.com"
+license = "MIT"
+notes = "play."
+
+[[asset]]
+id = "material-symbols"
+kind = "icon"
+path = "icons/bucear.png"
+author = "Google (Material Symbols)"
+source = "https://fonts.google.com/icons"
+license = "Apache-2.0"
+notes = "scuba_diving."
