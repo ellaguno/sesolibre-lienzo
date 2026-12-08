@@ -140,7 +140,7 @@ pub fn setup(
     };
     // orden del renglón: primero color y vida (lo que un niño usa de entrada);
     // luz, relieve y ruta, al final
-    const ORDER: [Brush; 15] = [
+    const ORDER: [Brush; 29] = [
         Brush::Color,
         Brush::Kelp,
         Brush::Coral,
@@ -156,6 +156,20 @@ pub fn setup(
         Brush::Elevar,
         Brush::Hundir,
         Brush::Ruta,
+        Brush::Pulpo,
+        Brush::Delfin,
+        Brush::Cangrejo,
+        Brush::Langosta,
+        Brush::Lenguado,
+        Brush::Tortuga,
+        Brush::Caballito,
+        Brush::Estrella,
+        Brush::Erizo,
+        Brush::Camaron,
+        Brush::Anguila,
+        Brush::Gaviota,
+        Brush::Pececillos,
+        Brush::Varita,
     ];
     let mut icons: Vec<(Brush, Handle<Image>, f32)> = Vec::new();
     for b in ORDER.iter() {
@@ -174,6 +188,20 @@ pub fn setup(
             Brush::Elevar => gen(&mut images, "elevar"),
             Brush::Hundir => gen(&mut images, "hundir"),
             Brush::Ruta => gen(&mut images, "ruta"),
+            Brush::Pulpo => sprite("pulpo"),
+            Brush::Delfin => sprite("delfin"),
+            Brush::Cangrejo => sprite("cangrejo"),
+            Brush::Langosta => sprite("langosta"),
+            Brush::Lenguado => sprite("lenguado"),
+            Brush::Tortuga => sprite("tortuga"),
+            Brush::Caballito => sprite("caballito"),
+            Brush::Estrella => sprite("estrella"),
+            Brush::Erizo => sprite("erizo"),
+            Brush::Camaron => sprite("camaron"),
+            Brush::Anguila => sprite("anguila"),
+            Brush::Gaviota => sprite("gaviota"),
+            Brush::Pececillos => sprite("pez_payaso"),
+            Brush::Varita => gen(&mut images, "varita"),
             Brush::Color => (Handle::default(), 1.0),
         };
         icons.push((*b, img, aspect));

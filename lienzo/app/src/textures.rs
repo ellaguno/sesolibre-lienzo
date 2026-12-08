@@ -161,6 +161,18 @@ pub fn icon(kind: &str) -> Image {
                 };
                 ([0.95, 0.9, 0.8], a)
             }
+            "varita" => {
+                // una varita inclinada con tres chispas
+                let d = ((x + 0.15) * 0.7071 - (y + 0.15) * 0.7071).abs();
+                let along = (x + 0.15) * 0.7071 + (y + 0.15) * 0.7071;
+                let stick = ((1.0 - d * 14.0).clamp(0.0, 1.0)) * ((along > -0.9 && along < 0.35) as i32 as f32);
+                let mut a = stick;
+                for (cx, cy, r) in [(0.45, 0.45, 0.16), (0.72, 0.2, 0.09), (0.25, 0.72, 0.09)] {
+                    let dd = ((x - cx).powi(2) + (y - cy).powi(2)).sqrt();
+                    a = a.max((1.0 - (dd - r) * 14.0).clamp(0.0, 1.0));
+                }
+                ([1.0, 0.95, 0.8], a)
+            }
             _ => {
                 // ruta: lazo de puntos
                 let mut a: f32 = 0.0;

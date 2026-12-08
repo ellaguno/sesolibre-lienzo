@@ -51,10 +51,38 @@ pub enum Brush {
     Hundir,
     /// La ruta de buceo: por dónde nada la cámara al contemplar.
     Ruta,
+    /// Fase 2: Pulpo.
+    Pulpo,
+    /// Fase 2: Delfín.
+    Delfin,
+    /// Fase 2: Cangrejo.
+    Cangrejo,
+    /// Fase 2: Langosta.
+    Langosta,
+    /// Fase 2: Lenguado.
+    Lenguado,
+    /// Fase 2: Tortuga.
+    Tortuga,
+    /// Fase 2: Caballito.
+    Caballito,
+    /// Fase 2: Estrella.
+    Estrella,
+    /// Fase 2: Erizo.
+    Erizo,
+    /// Fase 2: Camarón.
+    Camaron,
+    /// Fase 2: Anguila.
+    Anguila,
+    /// Fase 2: Gaviota.
+    Gaviota,
+    /// Fase 2: Pececillos.
+    Pececillos,
+    /// Fase 2: Varita.
+    Varita,
 }
 
 impl Brush {
-    pub const ALL: [Brush; 15] = [
+    pub const ALL: [Brush; 29] = [
         Brush::Kelp,
         Brush::Coral,
         Brush::Anemona,
@@ -70,6 +98,20 @@ impl Brush {
         Brush::Elevar,
         Brush::Hundir,
         Brush::Ruta,
+        Brush::Pulpo,
+        Brush::Delfin,
+        Brush::Cangrejo,
+        Brush::Langosta,
+        Brush::Lenguado,
+        Brush::Tortuga,
+        Brush::Caballito,
+        Brush::Estrella,
+        Brush::Erizo,
+        Brush::Camaron,
+        Brush::Anguila,
+        Brush::Gaviota,
+        Brush::Pececillos,
+        Brush::Varita,
     ];
 
     /// Pinceles que usan el color elegido en la paleta.

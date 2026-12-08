@@ -120,6 +120,25 @@ pub fn aspect(name: &str) -> f32 {
         "roca_a_1" | "roca_a_2" => 1.3,
         "roca_b" => 0.6,
         "manta" => 664.0 / 454.0,
+        "pulpo" => 701.0 / 677.0,
+        "delfin" => 930.0 / 626.0,
+        "cangrejo" => 701.0 / 684.0,
+        "langosta" => 945.0 / 598.0,
+        "lenguado" => 975.0 / 691.0,
+        "tortuga" => 909.0 / 497.0,
+        "pez_payaso" => 874.0 / 526.0,
+        "pez_cirujano" => 885.0 / 504.0,
+        "caballito" => 476.0 / 879.0,
+        "estrella" => 777.0 / 718.0,
+        "erizo" => 811.0 / 660.0,
+        "camaron" => 893.0 / 523.0,
+        "anguila" => 852.0 / 588.0,
+        "gaviota" => 764.0 / 486.0,
+        "roca_c" => 781.0 / 465.0,
+        "roca_d" => 858.0 / 488.0,
+        "coral_c" => 740.0 / 699.0,
+        "coral_d" => 604.0 / 569.0,
+        "alga_b" => 514.0 / 912.0,
         _ => 1.0,
     }
 }
@@ -518,6 +537,284 @@ pub fn spawn_stroke(
                     index,
                     Motion::Still,
                     0.0,
+                );
+            }
+        }
+        Brush::Pulpo => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "pulpo",
+                floor(p),
+                0.95,
+                p.x > 0.0,
+                index,
+                Motion::Sway,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Delfin => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "delfin",
+                p - Vec3::Y * 0.5,
+                1.1,
+                p.x > 0.0,
+                index,
+                Motion::Swim,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Tortuga => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "tortuga",
+                p - Vec3::Y * 0.45,
+                1.0,
+                p.x > 0.0,
+                index,
+                Motion::Swim,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Langosta => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "langosta",
+                floor(p),
+                0.5,
+                p.x > 0.0,
+                index,
+                Motion::Still,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Lenguado => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "lenguado",
+                floor(p) - Vec3::Y * 0.05,
+                0.6,
+                p.x > 0.0,
+                index,
+                Motion::Still,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Anguila => {
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "anguila",
+                floor(p),
+                0.75,
+                p.x > 0.0,
+                index,
+                Motion::Still,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Gaviota => {
+            // flota en la superficie, sea cual sea la hoja
+            let p = to_world(stroke.points[0]);
+            spawn_card(
+                commands,
+                common,
+                mats,
+                assets,
+                materials,
+                "gaviota",
+                Vec3::new(p.x, crate::world::HEIGHT - 0.35, p.z),
+                0.6,
+                p.x > 0.0,
+                index,
+                Motion::Bob,
+                h(1) * 6.28,
+            );
+        }
+        Brush::Cangrejo => {
+            for (k, (p, dir)) in along(stroke, 0.9).into_iter().enumerate() {
+                let jitter = Vec3::new(h(k + 100) - 0.5, 0.0, h(k + 200) - 0.5) * 0.5;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    "cangrejo",
+                    floor(q),
+                    0.3 + 0.1 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Still,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Estrella => {
+            for (k, (p, dir)) in along(stroke, 0.9).into_iter().enumerate() {
+                let jitter = Vec3::new(h(k + 100) - 0.5, 0.0, h(k + 200) - 0.5) * 0.5;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    "estrella",
+                    floor(q) - Vec3::Y * 0.04,
+                    0.35 + 0.1 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Still,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Erizo => {
+            for (k, (p, dir)) in along(stroke, 0.8).into_iter().enumerate() {
+                let jitter = Vec3::new(h(k + 100) - 0.5, 0.0, h(k + 200) - 0.5) * 0.5;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    "erizo",
+                    floor(q),
+                    0.3 + 0.1 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Still,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Camaron => {
+            for (k, (p, dir)) in along(stroke, 0.55).into_iter().enumerate() {
+                let jitter = Vec3::new(h(k + 100) - 0.5, 0.0, h(k + 200) - 0.5) * 0.5;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    "camaron",
+                    floor(q) + Vec3::Y * 0.05,
+                    0.24 + 0.08 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Bob,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Caballito => {
+            for (k, (p, dir)) in along(stroke, 0.6).into_iter().enumerate() {
+                let jitter = Vec3::new(h(k + 50) - 0.5, h(k + 60) - 0.5, h(k + 61) - 0.5) * 0.35;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    "caballito",
+                    q,
+                    0.42 + 0.12 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Bob,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Pececillos => {
+            let names = ["pez_payaso", "pez_cirujano"];
+            for (k, (p, dir)) in along(stroke, 0.45).into_iter().enumerate() {
+                let jitter = Vec3::new(0.0, h(k + 50) - 0.5, h(k + 60) - 0.5) * 0.35;
+                let q = p + jitter;
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    names[k % 2],
+                    q,
+                    0.2 + 0.1 * h(k),
+                    dir.x < 0.0,
+                    index,
+                    Motion::Swim,
+                    h(k + 70) * 6.28,
+                );
+            }
+        }
+        Brush::Varita => {
+            // la varita siembra variedad al pasar: plantas, corales, rocas y
+            // fauna pequeña del fondo, al azar pero siempre igual para la obra
+            const SEEDS: [(&str, f32, f32); 11] = [
+                ("alga_b", 0.9, 0.0),
+                ("coral_c", 0.8, 0.0),
+                ("coral_d", 0.7, 0.0),
+                ("roca_c", 0.55, -0.06),
+                ("roca_d", 0.5, -0.06),
+                ("estrella", 0.35, -0.04),
+                ("erizo", 0.3, 0.0),
+                ("camaron", 0.25, 0.05),
+                ("cangrejo", 0.3, 0.0),
+                ("anemona", 0.6, 0.0),
+                ("kelp_hoja", 1.1, 0.0),
+            ];
+            for (k, (p, dir)) in along(stroke, 0.7).into_iter().enumerate() {
+                let (name, hgt, lift) = SEEDS[(h(k) * SEEDS.len() as f32) as usize % SEEDS.len()];
+                let jitter = Vec3::new(h(k + 100) - 0.5, 0.0, h(k + 200) - 0.5) * 0.6;
+                let q = p + jitter;
+                let motion = if name == "alga_b" || name == "kelp_hoja" { Motion::Sway } else { Motion::Still };
+                spawn_card(
+                    commands,
+                    common,
+                    mats,
+                    assets,
+                    materials,
+                    name,
+                    floor(q) + Vec3::Y * lift,
+                    hgt * (0.8 + 0.4 * h(k + 3)),
+                    dir.x < 0.0,
+                    index,
+                    motion,
+                    h(k + 70) * 6.28,
                 );
             }
         }

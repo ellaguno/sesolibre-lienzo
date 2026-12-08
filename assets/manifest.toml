@@ -97,6 +97,42 @@ source = "https://freesound.org/s/124544/"
 license = "CC0-1.0"
 notes = "6 s. Fuera de tono para el abismo; en reserva (quizá como golpe grave filtrado)."
 
+[[asset]]
+id = "fs-711183-dolphin-talk"
+kind = "event"
+raw = "audio/raw/freesound/711183__1love__dolphin-talk-3-wet.wav"
+author = "1LOVE"
+source = "https://freesound.org/s/711183/"
+license = "CC-BY-4.0"
+notes = "20 s. Silbidos y clics de delfín; events/dolphin_01..03."
+
+[[asset]]
+id = "fs-667081-dolphine-2"
+kind = "event"
+raw = "audio/raw/freesound/667081__leeble__dolphine_2.wav"
+author = "Leeble"
+source = "https://freesound.org/s/667081/"
+license = "CC-BY-4.0"
+notes = "1.4 s (mp3 original convertido a wav). events/dolphin2_01."
+
+[[asset]]
+id = "fs-47353-river"
+kind = "ambience"
+raw = "audio/raw/freesound/nuevos/47353__pcaeldries__river.wav"
+author = "pcaeldries"
+source = "https://freesound.org/s/47353/"
+license = "CC-BY-4.0"
+notes = "2:14. En reserva para un agua de río; no está en el pack."
+
+[[asset]]
+id = "fs-83030-river-shannon"
+kind = "ambience"
+raw = "audio/raw/freesound/nuevos/83030__mspogge__river_shannon_091109.aiff"
+author = "MsPogge"
+source = "https://freesound.org/s/83030/"
+license = "CC-BY-3.0"
+notes = "8:48, 140 MB. En reserva para un agua de río; no está en el pack."
+
 # ------------------------------------------------------------------- excluidos
 # No entran al proyecto. Se registran para no volver a bajarlos.
 #

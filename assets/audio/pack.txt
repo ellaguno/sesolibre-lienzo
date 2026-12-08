@@ -5,6 +5,10 @@ events/creak_01.ogg
 events/creak_02.ogg
 events/creak_03.ogg
 events/creak_04.ogg
+events/dolphin2_01.ogg
+events/dolphin_01.ogg
+events/dolphin_02.ogg
+events/dolphin_03.ogg
 events/whale_01.ogg
 events/whale_02.ogg
 events/whale_03.ogg

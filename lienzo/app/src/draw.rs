@@ -21,17 +21,31 @@ pub enum Group {
 }
 
 impl Group {
-    pub const VIDA: [Brush; 8] = [
+    pub const VIDA: [Brush; 21] = [
         Brush::Kelp,
         Brush::Coral,
         Brush::Anemona,
         Brush::Cardumen,
+        Brush::Pececillos,
         Brush::Medusa,
         Brush::Burbujas,
         Brush::Ballena,
+        Brush::Delfin,
+        Brush::Tortuga,
+        Brush::Pulpo,
+        Brush::Caballito,
+        Brush::Cangrejo,
+        Brush::Langosta,
+        Brush::Camaron,
+        Brush::Lenguado,
+        Brush::Estrella,
+        Brush::Erizo,
+        Brush::Anguila,
+        Brush::Gaviota,
         Brush::Barco,
     ];
-    pub const MAS: [Brush; 6] = [
+    pub const MAS: [Brush; 7] = [
+        Brush::Varita,
         Brush::Farol,
         Brush::Haz,
         Brush::Arcoiris,
@@ -233,6 +247,20 @@ pub fn brush_name(b: Brush) -> &'static str {
         Brush::Elevar => "Elevar",
         Brush::Hundir => "Hundir",
         Brush::Ruta => "Ruta",
+        Brush::Pulpo => "Pulpo",
+        Brush::Delfin => "Delfín",
+        Brush::Cangrejo => "Cangrejo",
+        Brush::Langosta => "Langosta",
+        Brush::Lenguado => "Lenguado",
+        Brush::Tortuga => "Tortuga",
+        Brush::Caballito => "Caballito",
+        Brush::Estrella => "Estrella",
+        Brush::Erizo => "Erizo",
+        Brush::Camaron => "Camarón",
+        Brush::Anguila => "Anguila",
+        Brush::Gaviota => "Gaviota",
+        Brush::Pececillos => "Pececillos",
+        Brush::Varita => "Varita",
     }
 }
 
