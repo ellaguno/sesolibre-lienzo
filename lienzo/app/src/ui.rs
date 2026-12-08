@@ -1,7 +1,7 @@
 //! La paleta: una fila de pinceles abajo y un botón de contemplación. En
 //! contemplación la paleta se esconde; solo queda la obra.
 
-use crate::draw::{brush_name, DrawState, Layer, View, SWATCHES};
+use crate::draw::{brush_name, DrawState, Group, Layer, View, SWATCHES};
 use crate::textures;
 use crate::Obra;
 use bevy::picking::events::PointerClick;
@@ -55,8 +55,8 @@ pub enum Action {
     Contemplate,
     Undo,
     Gallery,
-    /// Desplaza el renglón de pinceles (−1 izquierda, +1 derecha).
-    ScrollRow(f32),
+    /// Abre o cierra el selector de un grupo de pinceles.
+    OpenGroup(Group),
 }
 
 #[derive(Component)]
@@ -87,20 +87,21 @@ pub struct Inkable;
 #[derive(Component)]
 pub struct WaterRow;
 
-/// La fila desplazable de pinceles.
-#[derive(Component)]
-pub struct BrushRow;
-
-/// Flecha de "hay más" en un extremo del renglón (−1 izquierda, +1 derecha).
-#[derive(Component)]
-pub struct RowArrow(pub f32);
-
-/// Cuánto se arrastró la fila desde que se tocó: si fue un barrido, al
-/// soltar no se elige pincel.
+/// Iconos de cada pincel (imagen y proporción), para los botones de grupo.
 #[derive(Resource, Default)]
-pub struct Swipe {
-    pub moved: f32,
-}
+pub struct BrushIcons(pub std::collections::HashMap<Brush, (Handle<Image>, f32)>);
+
+/// Botón de grupo (muestra el último pincel elegido del grupo).
+#[derive(Component)]
+pub struct GroupBtn(pub Group);
+
+/// La imagen dentro del botón de grupo.
+#[derive(Component)]
+pub struct GroupIcon(pub Group);
+
+/// El selector emergente de un grupo (cuadrícula de pinceles).
+#[derive(Component)]
+pub struct PickerPanel(pub Group);
 
 /// Botón de salir de la contemplación (aparece al tocar).
 #[derive(Component)]
@@ -195,7 +196,8 @@ pub fn setup(
             BackgroundColor(BG),
         ))
         .with_children(|col| {
-            // fila corta: vista, deshacer, galería, contemplar
+            // una sola fila: color, criaturas, más, herramientas (y los
+            // colores a la derecha cuando toca). En vertical envuelve.
             col.spawn(Node {
                 width: Val::Percent(100.0),
                 flex_wrap: FlexWrap::Wrap,
@@ -207,19 +209,89 @@ pub fn setup(
             })
             .with_children(|row| {
                 let f = &font.0;
+                // color
+                row.spawn((
+                    Action::Pick(Brush::Color),
+                    Node {
+                        width: Val::Px(d),
+                        height: Val::Px(d),
+                        flex_shrink: 0.0,
+                        border: UiRect::all(Val::Px(1.0)),
+                        border_radius: BorderRadius::all(Val::Px(999.0)),
+                        justify_content: JustifyContent::Center,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    BackgroundColor(BTN),
+                    BorderColor::all(BORDER),
+                ))
+                .with_children(|c| {
+                    c.spawn((
+                        ColorDot,
+                        bevy::picking::Pickable::IGNORE,
+                        Node {
+                            width: Val::Px(d * 0.5),
+                            height: Val::Px(d * 0.5),
+                            border_radius: BorderRadius::all(Val::Px(999.0)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.9)),
+                    ));
+                });
+                // botones de grupo: muestran el último pincel elegido
+                for g in [Group::Vida, Group::Mas] {
+                    row.spawn((
+                        GroupBtn(g),
+                        Action::OpenGroup(g),
+                        Node {
+                            width: Val::Px(d * 1.25),
+                            height: Val::Px(d),
+                            flex_shrink: 0.0,
+                            border: UiRect::all(Val::Px(1.0)),
+                            border_radius: BorderRadius::all(Val::Px(999.0)),
+                            justify_content: JustifyContent::Center,
+                            align_items: AlignItems::Center,
+                            column_gap: Val::Px(2.0),
+                            ..default()
+                        },
+                        BackgroundColor(BTN),
+                        BorderColor::all(BORDER),
+                    ))
+                    .with_children(|c| {
+                        c.spawn((
+                            GroupIcon(g),
+                            bevy::picking::Pickable::IGNORE,
+                            ImageNode::new(Handle::default()),
+                            Node {
+                                width: Val::Px(d * 0.7),
+                                height: Val::Px(d * 0.7),
+                                ..default()
+                            },
+                        ));
+                        c.spawn((
+                            Inkable,
+                            bevy::picking::Pickable::IGNORE,
+                            ImageNode::new(images.add(textures::tool_icon("mas"))).with_color(TXT),
+                            Node {
+                                width: Val::Px(d * 0.28),
+                                height: Val::Px(d * 0.28),
+                                ..default()
+                            },
+                        ));
+                    });
+                }
                 tool(row, f, Action::View(View::Dibujo), images.add(textures::tool_icon("dibujar")), "dibujar");
                 tool(row, f, Action::View(View::Buceo), images.add(textures::tool_icon("bucear")), "bucear");
                 tool(row, f, Action::Undo, images.add(textures::tool_icon("deshacer")), "deshacer");
                 tool(row, f, Action::Gallery, images.add(textures::tool_icon("galeria")), "galería");
                 tool(row, f, Action::Contemplate, images.add(textures::tool_icon("contemplar")), "contemplar");
-                // colores (solo con pinceles de color): a la derecha; si no
-                // caben (vertical) pasan al renglón siguiente
+                // colores (solo con pinceles de color)
                 row.spawn((
                     SwatchRow,
                     Node {
                         column_gap: Val::Px(8.0),
                         align_items: AlignItems::Center,
-                        margin: UiRect::left(Val::Px(16.0)),
+                        margin: UiRect::left(Val::Px(8.0)),
                         ..default()
                     },
                 ))
@@ -240,56 +312,48 @@ pub fn setup(
                     }
                 });
             });
-            // fila de pinceles: un solo renglón que se desplaza con el dedo
-            // (o la rueda); lo que no cabe asoma cortado en el borde
-            col.spawn((
-                BrushRow,
+        });
+    // el selector emergente: una cuadrícula por grupo, sobre la paleta; se
+    // cierra al elegir o al tocar fuera
+    let mut map = BrushIcons::default();
+    for (b, img, aspect) in &icons {
+        map.0.insert(*b, (img.clone(), *aspect));
+    }
+    for g in [Group::Vida, Group::Mas] {
+        commands
+            .spawn((
+                PickerPanel(g),
                 Node {
-                    width: Val::Percent(100.0),
-                    overflow: Overflow::scroll_x(),
-                    column_gap: Val::Px(6.0),
-                    padding: UiRect::horizontal(Val::Px(6.0)),
-                    align_items: AlignItems::Center,
+                    position_type: PositionType::Absolute,
+                    left: Val::Percent(18.0),
+                    right: Val::Percent(18.0),
+                    bottom: Val::Px(palette_h() + 10.0),
+                    flex_wrap: FlexWrap::Wrap,
+                    justify_content: JustifyContent::Center,
+                    column_gap: Val::Px(8.0),
+                    row_gap: Val::Px(8.0),
+                    padding: UiRect::all(Val::Px(10.0)),
+                    border_radius: BorderRadius::all(Val::Px(18.0)),
+                    display: Display::None,
                     ..default()
                 },
-                ScrollPosition::DEFAULT,
+                BackgroundColor(Color::srgba(0.1, 0.12, 0.14, 0.35)),
             ))
-            .observe(
-                |drag: On<bevy::picking::events::PointerDrag>,
-                 mut q: Query<&mut ScrollPosition, With<BrushRow>>,
-                 mut swipe: ResMut<Swipe>| {
-                    if let Ok(mut sp) = q.get_mut(drag.event().entity) {
-                        sp.0.x = (sp.0.x - drag.event().delta.x).max(0.0);
-                        swipe.moved += drag.event().delta.x.abs();
-                    }
-                },
-            )
-            .observe(
-                |press: On<bevy::picking::events::PointerPress>, mut swipe: ResMut<Swipe>| {
-                    let _ = press;
-                    swipe.moved = 0.0;
-                },
-            )
-            .observe(
-                |scroll: On<bevy::picking::events::PointerScroll>,
-                 mut q: Query<&mut ScrollPosition, With<BrushRow>>| {
-                    if let Ok(mut sp) = q.get_mut(scroll.event().entity) {
-                        let step = match scroll.event().unit {
-                            bevy::input::mouse::MouseScrollUnit::Line => 40.0,
-                            bevy::input::mouse::MouseScrollUnit::Pixel => 1.0,
-                        };
-                        sp.0.x = (sp.0.x - (scroll.event().y + scroll.event().x) * step).max(0.0);
-                    }
-                },
-            )
-            .with_children(|row| {
-                for (b, img, aspect) in icons {
-                    let mut btn = row.spawn((
-                        Action::Pick(b),
+            .with_children(|grid| {
+                for b in g.brushes() {
+                    let Some((img, aspect)) = map.0.get(b) else { continue };
+                    let dd = d * 1.15;
+                    let box_ = dd * 0.72;
+                    let (w, h) = if *aspect >= 1.0 {
+                        (box_, box_ / aspect)
+                    } else {
+                        (box_ * aspect, box_)
+                    };
+                    grid.spawn((
+                        Action::Pick(*b),
                         Node {
-                            width: Val::Px(d),
-                            height: Val::Px(d),
-                            // en la fila desplazable no se encogen
+                            width: Val::Px(dd),
+                            height: Val::Px(dd),
                             flex_shrink: 0.0,
                             border: UiRect::all(Val::Px(1.0)),
                             border_radius: BorderRadius::all(Val::Px(999.0)),
@@ -297,80 +361,24 @@ pub fn setup(
                             align_items: AlignItems::Center,
                             ..default()
                         },
-                        BackgroundColor(BTN),
+                        BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.12)),
                         BorderColor::all(BORDER),
-                    ));
-                    if b == Brush::Color {
-                        btn.with_children(|c| {
-                            c.spawn((
-                                ColorDot,
-                                bevy::picking::Pickable::IGNORE,
-                                Node {
-                                    width: Val::Px(d * 0.5),
-                                    height: Val::Px(d * 0.5),
-                                    border_radius: BorderRadius::all(Val::Px(999.0)),
-                                    ..default()
-                                },
-                                BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.9)),
-                            ));
-                        });
-                    } else {
-                        // la imagen cabe en un cuadro del 70 % del botón
-                        let box_ = d * 0.7;
-                        let (w, h) = if aspect >= 1.0 {
-                            (box_, box_ / aspect)
-                        } else {
-                            (box_ * aspect, box_)
-                        };
-                        btn.with_children(|c| {
-                            c.spawn((
-                                bevy::picking::Pickable::IGNORE,
-                                ImageNode::new(img),
-                                Node {
-                                    width: Val::Px(w),
-                                    height: Val::Px(h),
-                                    ..default()
-                                },
-                            ));
-                        });
-                    }
+                    ))
+                    .with_children(|c| {
+                        c.spawn((
+                            bevy::picking::Pickable::IGNORE,
+                            ImageNode::new(img.clone()),
+                            Node {
+                                width: Val::Px(w),
+                                height: Val::Px(h),
+                                ..default()
+                            },
+                        ));
+                    });
                 }
             });
-            // flechas que avisan de que hay más pinceles (y desplazan al tocar)
-            for (dir, kind) in [(-1.0f32, "flecha_izq"), (1.0f32, "flecha_der")] {
-                let d = icon_d() * 0.5;
-                col.spawn((
-                    RowArrow(dir),
-                    Action::ScrollRow(dir),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        bottom: Val::Px(10.0 + icon_d() * 0.5 - d * 0.5),
-                        left: if dir < 0.0 { Val::Px(2.0) } else { Val::Auto },
-                        right: if dir > 0.0 { Val::Px(2.0) } else { Val::Auto },
-                        width: Val::Px(d),
-                        height: Val::Px(d),
-                        justify_content: JustifyContent::Center,
-                        align_items: AlignItems::Center,
-                        border_radius: BorderRadius::all(Val::Px(999.0)),
-                        display: Display::None,
-                        ..default()
-                    },
-                    BackgroundColor(Color::srgba(0.05, 0.1, 0.15, 0.55)),
-                ))
-                .with_children(|c| {
-                    c.spawn((
-                        Inkable,
-                        bevy::picking::Pickable::IGNORE,
-                        ImageNode::new(images.add(textures::tool_icon(kind))).with_color(TXT),
-                        Node {
-                            width: Val::Px(d * 0.7),
-                            height: Val::Px(d * 0.7),
-                            ..default()
-                        },
-                    ));
-                });
-            }
-        });
+    }
+    commands.insert_resource(map);
     commands
         .spawn((
             LayerCol,
@@ -569,26 +577,34 @@ fn button(row: &mut ChildSpawnerCommands, font: &Handle<Font>, action: Action, l
     });
 }
 
+/// Cualquier pulsación sobre un nodo de interfaz bloquea el dibujo un instante:
+/// un toque en un botón nunca deja un trazo debajo.
+pub fn on_press(
+    press: On<bevy::picking::events::PointerPress>,
+    nodes: Query<(), With<ComputedNode>>,
+    time: Res<Time>,
+    mut st: ResMut<DrawState>,
+) {
+    if nodes.get(press.event().entity).is_ok() {
+        st.ui_block_until = time.elapsed_secs() + 0.4;
+    }
+}
+
 /// Observador global de clics sobre la paleta.
 pub fn on_click(
     click: On<PointerClick>,
     q: Query<&Action>,
     mut st: ResMut<DrawState>,
     mut obra: ResMut<Obra>,
-    swipe: Res<Swipe>,
-    mut row: Query<&mut ScrollPosition, With<BrushRow>>,
     mut gallery: ResMut<crate::gallery::Gallery>,
 ) {
     let Ok(action) = q.get(click.event().entity) else {
         return;
     };
     match action {
-        Action::Pick(b) => {
-            if swipe.moved > 12.0 {
-                return;
-            }
-            st.brush = *b;
-            st.title_dirty = true;
+        Action::Pick(b) => st.pick(*b),
+        Action::OpenGroup(g) => {
+            st.picker = if st.picker == Some(*g) { None } else { Some(*g) };
         }
         Action::Water(w) => {
             if obra.scene.water != *w {
@@ -608,19 +624,13 @@ pub fn on_click(
         }
         Action::Swatch(i) => {
             st.swatch = *i;
-            st.brush = Brush::Color;
-            st.title_dirty = true;
+            st.pick(Brush::Color);
         }
         // antes se simulaba la tecla; el pulso se perdía según el fotograma
         Action::Undo => st.undo_pending = true,
         Action::Gallery => {
             gallery.open = !gallery.open;
             gallery.rebuild = gallery.open;
-        }
-        Action::ScrollRow(dir) => {
-            if let Ok(mut sp) = row.single_mut() {
-                sp.0.x = (sp.0.x + dir * icon_d() * 3.0).max(0.0);
-            }
         }
     }
 }
@@ -680,11 +690,41 @@ pub struct Panels<'w, 's> {
     >,
     dot: Query<'w, 's, &'static mut BackgroundColor, (With<ColorDot>, Without<Action>)>,
     palette: Query<'w, 's, &'static ComputedNode, With<PaletteRoot>>,
-    brush_row: Query<'w, 's, &'static ComputedNode, With<BrushRow>>,
+    icons: Res<'w, BrushIcons>,
+    pickers: Query<
+        'w,
+        's,
+        (&'static PickerPanel, &'static mut Node),
+        (
+            Without<Action>,
+            Without<PaletteRoot>,
+            Without<WaterRow>,
+            Without<LayerCol>,
+            Without<SwatchRow>,
+            Without<ExitBtn>,
+            Without<Hint>,
+        ),
+    >,
+    group_icons: Query<
+        'w,
+        's,
+        (&'static GroupIcon, &'static mut ImageNode, &'static mut Node),
+        (
+            Without<Action>,
+            Without<PaletteRoot>,
+            Without<WaterRow>,
+            Without<LayerCol>,
+            Without<SwatchRow>,
+            Without<ExitBtn>,
+            Without<Hint>,
+            Without<PickerPanel>,
+            Without<Inkable>,
+        ),
+    >,
     windows: Query<'w, 's, &'static Window, With<bevy::window::PrimaryWindow>>,
     paper: Res<'w, crate::paper::Paper>,
     ink_text: Query<'w, 's, &'static mut TextColor, With<Inkable>>,
-    ink_img: Query<'w, 's, &'static mut ImageNode, With<Inkable>>,
+    ink_img: Query<'w, 's, &'static mut ImageNode, (With<Inkable>, Without<GroupIcon>)>,
 }
 
 pub fn refresh(
@@ -692,13 +732,7 @@ pub fn refresh(
     st: Res<DrawState>,
     obra: Res<Obra>,
     gallery: Res<crate::gallery::Gallery>,
-    mut buttons: Query<(
-        &Action,
-        &mut BackgroundColor,
-        &mut BorderColor,
-        &mut Node,
-        Option<&RowArrow>,
-    )>,
+    mut buttons: Query<(&Action, &mut BackgroundColor, &mut BorderColor, &mut Node)>,
     mut p: Panels,
     mut hint_since: Local<f32>,
     mut hint_last: Local<String>,
@@ -721,15 +755,36 @@ pub fn refresh(
     } else {
         (BTN, BTN_ON, BORDER, BORDER_ON)
     };
-    // flechas de "hay más pinceles": según el desplazamiento real del renglón
-    let (over, sx) = p
-        .brush_row
-        .single()
-        .map(|n| (n.content_size.x - n.size.x, n.scroll_position.x))
-        .unwrap_or((0.0, 0.0));
-    let arrow_show = |dir: f32| -> bool {
-        !st.contemplate && over > 4.0 && if dir > 0.0 { sx < over - 4.0 } else { sx > 4.0 }
-    };
+    // el selector emergente y los iconos de los botones de grupo
+    for (panel, mut node) in p.pickers.iter_mut() {
+        let want = if st.picker == Some(panel.0) && !st.contemplate {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for (gi, mut img, mut node) in p.group_icons.iter_mut() {
+        let b = match gi.0 {
+            Group::Vida => st.last_vida,
+            Group::Mas => st.last_mas,
+        };
+        if let Some((h, aspect)) = p.icons.0.get(&b) {
+            if img.image != *h {
+                img.image = h.clone();
+                let box_ = icon_d() * 0.7;
+                let (w, hh) = if *aspect >= 1.0 {
+                    (box_, box_ / aspect)
+                } else {
+                    (box_ * aspect, box_)
+                };
+                node.width = Val::Px(w);
+                node.height = Val::Px(hh);
+            }
+        }
+    }
     if let Ok(mut node) = p.exit.single_mut() {
         let show = st.contemplate && time.elapsed_secs() < st.exit_until;
         let want = if show { Display::Flex } else { Display::None };
@@ -741,14 +796,7 @@ pub fn refresh(
         let c = SWATCHES[st.swatch];
         bg.0 = Color::srgba(c[0], c[1], c[2], 0.95);
     }
-    for (action, mut bg, mut border, mut node, arrow) in buttons.iter_mut() {
-        if let Some(arrow) = arrow {
-            let want = if arrow_show(arrow.0) { Display::Flex } else { Display::None };
-            if node.display != want {
-                node.display = want;
-            }
-            continue;
-        }
+    for (action, mut bg, mut border, mut node) in buttons.iter_mut() {
         let on = match action {
             Action::Pick(b) => *b == st.brush,
             // el botón de vista muestra la OTRA vista: un solo botón alterna
@@ -764,9 +812,10 @@ pub fn refresh(
             Action::Layer(l) => *l == st.layer,
             Action::Swatch(i) => *i == st.swatch && st.brush.uses_color(),
             Action::Contemplate => st.contemplate,
-            Action::Undo | Action::Gallery | Action::ScrollRow(_) => false,
+            Action::OpenGroup(g) => Group::of(st.brush) == Some(*g) || st.picker == Some(*g),
+            Action::Undo | Action::Gallery => false,
         };
-        if !matches!(action, Action::Swatch(_) | Action::ScrollRow(_)) {
+        if !matches!(action, Action::Swatch(_)) {
             bg.0 = if on { btn_on } else { btn };
         }
         *border = BorderColor::all(if on { bord_on } else { bord });

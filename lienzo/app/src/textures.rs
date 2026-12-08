@@ -233,6 +233,11 @@ pub fn tool_icon(kind: &str) -> Image {
             }
             "flecha_der" => seg(-0.25, 0.5, 0.3, 0.0, w * 1.2).max(seg(0.3, 0.0, -0.25, -0.5, w * 1.2)),
             "flecha_izq" => seg(0.25, 0.5, -0.3, 0.0, w * 1.2).max(seg(-0.3, 0.0, 0.25, -0.5, w * 1.2)),
+            "mas" => {
+                // triángulo pequeño: "hay más"
+                let inside = y < 0.45 - x.abs() * 1.2 && y > -0.4;
+                if inside { 1.0 } else { 0.0 }
+            }
             "salir" => {
                 // una cruz
                 seg(-0.45, -0.45, 0.45, 0.45, w).max(seg(-0.45, 0.45, 0.45, -0.45, w))

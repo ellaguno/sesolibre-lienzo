@@ -239,7 +239,6 @@ pub fn run() -> anyhow::Result<()> {
         .insert_resource(gallery::Bank(bank))
         .insert_resource(link)
         .init_resource::<cards::SpriteMaterials>()
-        .init_resource::<ui::Swipe>()
         .init_resource::<paper::Paper>()
         .add_systems(
             Startup,
@@ -253,6 +252,7 @@ pub fn run() -> anyhow::Result<()> {
                 .chain(),
         )
         .add_observer(ui::on_click)
+        .add_observer(ui::on_press)
         .add_observer(gallery::on_click)
         .add_systems(
             Update,

@@ -13,6 +13,51 @@ use bevy::window::PrimaryWindow;
 use lienzo_core::brush::{spec, Attach};
 use lienzo_core::{Brush, Stroke};
 
+/// Grupos del selector: criaturas (vida) y lo demás (luz, relieve, ruta).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Group {
+    Vida,
+    Mas,
+}
+
+impl Group {
+    pub const VIDA: [Brush; 8] = [
+        Brush::Kelp,
+        Brush::Coral,
+        Brush::Anemona,
+        Brush::Cardumen,
+        Brush::Medusa,
+        Brush::Burbujas,
+        Brush::Ballena,
+        Brush::Barco,
+    ];
+    pub const MAS: [Brush; 6] = [
+        Brush::Farol,
+        Brush::Haz,
+        Brush::Arcoiris,
+        Brush::Elevar,
+        Brush::Hundir,
+        Brush::Ruta,
+    ];
+
+    pub fn brushes(self) -> &'static [Brush] {
+        match self {
+            Group::Vida => &Self::VIDA,
+            Group::Mas => &Self::MAS,
+        }
+    }
+
+    pub fn of(b: Brush) -> Option<Group> {
+        if Self::VIDA.contains(&b) {
+            Some(Group::Vida)
+        } else if Self::MAS.contains(&b) {
+            Some(Group::Mas)
+        } else {
+            None
+        }
+    }
+}
+
 /// Las dos vistas (DISEÑO §11.2): dibujar desde arriba, bucear dentro.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum View {
@@ -82,6 +127,13 @@ pub struct DrawState {
     before: View,
     /// Deshacer pedido desde la interfaz.
     pub undo_pending: bool,
+    /// Selector de pinceles abierto (si alguno).
+    pub picker: Option<Group>,
+    /// Último pincel elegido de cada grupo (el botón del grupo lo muestra).
+    pub last_vida: Brush,
+    pub last_mas: Brush,
+    /// Hasta cuándo (segundos) se ignoran toques: acaban de caer sobre la interfaz.
+    pub ui_block_until: f32,
     /// Asa de la ruta que se está arrastrando (índice del punto).
     pub drag_handle: Option<usize>,
     /// Cambia cada vez que se edita la ruta (para quien la cachea).
@@ -89,6 +141,18 @@ pub struct DrawState {
 }
 
 impl DrawState {
+    /// Elige un pincel: recuerda el último de su grupo y cierra el selector.
+    pub fn pick(&mut self, b: Brush) {
+        self.brush = b;
+        match Group::of(b) {
+            Some(Group::Vida) => self.last_vida = b,
+            Some(Group::Mas) => self.last_mas = b,
+            None => {}
+        }
+        self.picker = None;
+        self.title_dirty = true;
+    }
+
     /// Entra o sale de la contemplación. Contemplar es bucear; al salir se
     /// vuelve a la vista en la que se estaba (el papel, normalmente).
     pub fn toggle_contemplate(&mut self) {
@@ -137,6 +201,15 @@ impl Default for DrawState {
             last_tap: -10.0,
             before: View::Dibujo,
             undo_pending: false,
+            // LIENZO_PICKER=vida|mas arranca con ese selector abierto (capturas)
+            picker: match std::env::var("LIENZO_PICKER").as_deref() {
+                Ok("vida") => Some(Group::Vida),
+                Ok("mas") => Some(Group::Mas),
+                _ => None,
+            },
+            last_vida: Brush::Kelp,
+            last_mas: Brush::Farol,
+            ui_block_until: 0.0,
             drag_handle: None,
             route_version: 0,
         }
@@ -388,6 +461,15 @@ pub fn draw(
         }
     }
 
+    if ptr.just_down && time.elapsed_secs() < st.ui_block_until {
+        // el toque cayó sobre un botón: no es un trazo
+        return;
+    }
+    if ptr.just_down && st.picker.is_some() {
+        // tocar fuera del selector lo cierra, sin dibujar
+        st.picker = None;
+        return;
+    }
     if ptr.just_down {
         st.points.clear();
         st.started = Some(time.elapsed_secs_f64());
