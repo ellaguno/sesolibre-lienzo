@@ -33,7 +33,7 @@ bevy = { version = "0.20", default-features = false, features = ["android-native
 bevy_render = { version = "0.20", features = ["gles"] }
 
 [package.metadata.android]
-package = "org.sesolibre.lienzo"
+package = "com.sesolibre.lienzo"
 build_targets = ["aarch64-linux-android"]
 apk_name = "lienzo"
 assets = "../android/assets"

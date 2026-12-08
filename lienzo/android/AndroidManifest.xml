@@ -2,7 +2,7 @@
 <!-- Manifiesto del App Bundle para Google Play. versionCode y versionName
      los rellena tools/android_aab.sh. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.sesolibre.lienzo"
+    package="com.sesolibre.lienzo"
     android:versionCode="VERSION_CODE"
     android:versionName="VERSION_NAME">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
